@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Personal Finance Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .summary {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #f0f0f0;
+      padding: 15px;
+      border-radius: 5px;
+      text-align: center;
+      width: 30%;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .card p {
+      font-size: 20px;
+      margin: 5px 0 0;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    form input, form select {
+      padding: 8px;
+      flex: 1;
+    }
+    form button {
+      padding: 8px 15px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    canvas {
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>💰 Personal Finance Tracker Dashboard</h1>
+  </header>
+
+  <div class="container">
+    <div class="summary">
+      <div class="card">
+        <h3>Total Income</h3>
+        <p id="income">$0</p>
+      </div>
+      <div class="card">
+        <h3>Total Expenses</h3>
+        <p id="expenses">$0</p>
+      </div>
+      <div class="card">
+        <h3>Balance</h3>
+        <p id="balance">$0</p>
+      </div>
+    </div>
+
+    <form id="transactionForm">
+      <input type="text" id="description" placeholder="Description" required />
+      <input type="number" id="amount" placeholder="Amount" required />
+      <select id="type">
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+      <button type="submit">Add</button>
+    </form>
+
+    <canvas id="financeChart"></canvas>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    const incomeEl = document.getElementById("income");
+    const expensesEl = document.getElementById("expenses");
+    const balanceEl = document.getElementById("balance");
+
+    let totalIncome = 0;
+    let totalExpenses = 0;
+
+    const ctx = document.getElementById("financeChart").getContext("2d");
+    const chart = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Income", "Expenses"],
+        datasets: [{
+          label: "Amount",
+          data: [totalIncome, totalExpenses],
+          backgroundColor: ["#4CAF50", "#F44336"]
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+
+    document.getElementById("transactionForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("amount").value);
+      const type = document.getElementById("type").value;
+
+      if (isNaN(amount) || amount <= 0) return;
+
+      if (type === "income") {
+        totalIncome += amount;
+      } else {
+        totalExpenses += amount;
+      }
+
+      updateDisplay();
+      this.reset();
+    });
+
+    function updateDisplay() {
+      const balance = totalIncome - totalExpenses;
+
+      incomeEl.textContent = `$${totalIncome.toFixed(2)}`;
+      expensesEl.textContent = `$${totalExpenses.toFixed(2)}`;
+      balanceEl.textContent = `$${balance.toFixed(2)}`;
+
+      chart.data.datasets[0].data = [totalIncome, totalExpenses];
+      chart.update();
+    }
+  </script>
+
+</body>
+</html>
